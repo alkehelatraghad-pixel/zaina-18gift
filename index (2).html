@@ -1,0 +1,129 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>For Zaina 🦋</title>
+<meta name="claude:search" content="An animated birthday gift page. A blue butterfly writes a message, then a rotating pink bouquet of lilies and roses forms from sparkles.">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,600&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;background:#07040a;overflow:hidden;color-scheme:dark}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+button{position:fixed;left:50%;bottom:calc(1.5% + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#e58aac;color:#22060f;border:0;border-radius:40px;padding:14px 30px;font:600 italic 22px 'Cormorant Garamond',serif;white-space:nowrap}
+</style>
+<canvas id="c"></canvas><canvas id="t"></canvas>
+<button id="go">Open your present 🎁</button>
+<script>
+const c=document.getElementById('c'),tc=document.getElementById('t'),g=c.getContext('2d'),x=tc.getContext('2d'),go=document.getElementById('go');
+let W,H,D,img,buf,zb;
+function size(){D=Math.min(devicePixelRatio||1,1.5);W=c.width=tc.width=innerWidth*D|0;H=c.height=tc.height=innerHeight*D|0;img=g.createImageData(W,H);buf=new Uint32Array(img.data.buffer);zb=new Float32Array(W*H)}
+addEventListener('resize',size);size();
+
+const P=[],R=Math.random,TAU=Math.PI*2;
+const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*Math.max(0,Math.min(1,t)));
+function add(p,col,shade){if(R()>.45)return;const s=shade*(.93+R()*.12);
+ const rgb=col.map(v=>Math.min(255,v*s)|0);
+ const a=R()*TAU,r=2+R()*3;
+ P.push([p[0],p[1],p[2],(255<<24|rgb[2]<<16|rgb[1]<<8|rgb[0])>>>0,Math.cos(a)*r,(R()-.5)*5,Math.sin(a)*r,(p[1]+1.9)/3.4*.55+R()*.15])}
+const norm=v=>{const l=Math.hypot(...v);return v.map(a=>a/l)};
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+function frame(n){const t=norm(cross(n,[.3,.1,.9])),b=cross(n,t);return (o,u,v,h)=>[0,1,2].map(i=>o[i]+t[i]*u+b[i]*v+n[i]*h)}
+
+function lily(o,f){const spin=R()*TAU;
+ for(let k=0;k<6;k++){const a=spin+k*TAU/6,wide=k%2?.15:.11;
+  for(let i=0;i<34;i++){const s=i/33,len=s*.43,w=wide*Math.sin(Math.PI*Math.pow(s,.8))+.004;
+   for(let j=0;j<19;j++){const e=j/9-1,side=e*w,h=.2*Math.sin(s*2.1)-.12*s*s*s+Math.abs(e)*.035+(k%2)*.012;
+    let col=mix([252,235,238],[205,28,100],1.25-Math.abs(e)*1.1-s*s*.6);
+    if(Math.abs(e)<.12&&s<.6)col=[240,180,150];
+    if(s<.6&&s>.15&&R()<.07)col=[110,8,50];
+    add(f(o,Math.cos(a)*len-Math.sin(a)*side,Math.sin(a)*len+Math.cos(a)*side,h),col,.75+.3*s)}}}
+ for(let k=0;k<6;k++){const a=spin+.5+k*TAU/6;
+  for(let i=0;i<30;i++){const s=i/29,r=s*.17;add(f(o,Math.cos(a)*r,Math.sin(a)*r,.05+s*.26),[190,215,140],1)}
+  for(let i=0;i<30;i++)add(f(o,Math.cos(a)*.17+R()*.03-.015,Math.sin(a)*.17+R()*.015,.31+R()*.02),[150,62,18],1)}}
+
+function rose(o,f,col){
+ for(let k=0;k<16;k++){const q=k/15,a=k*2.4,r=.03+q*.17;
+  for(let i=0;i<15;i++){const s=i/14;
+   for(let j=0;j<22;j++){const e=j/10.5-1,an=a+e*(1.25-s*s*.35),rr=r*(.35+.65*Math.sin(s*1.6))+q*s*s*.035;
+    add(f(o,Math.cos(an)*rr,Math.sin(an)*rr,.16-q*.11+s*(.11-q*.04)-e*e*s*.04),col,.55+.5*s+(s>.9?.12:0))}}}}
+
+const N=46;
+for(let i=0;i<N;i++){const y=1-(i+.5)/N*.72,r=Math.sqrt(1-y*y),a=i*2.39996;
+ const n=norm([Math.cos(a)*r,y+.15,Math.sin(a)*r]),o=[n[0]*.98,.2+n[1]*.72,n[2]*.98],f=frame(n);
+ if(i%3==0)lily(o,f);else rose(o,f,[[214,92,128],[232,190,165],[176,52,92],[240,160,180]][i%4]);
+ for(let m=0;m<500;m++){const s=R(),w=(R()-.5)*.3*Math.sin(Math.PI*s);add(f(o,.15+s*.3+w*.3,w,-.08-s*.05),[58,112,62],.6+s*.5)}}
+
+// wrapping paper: two ruffled layers, then the ribbon
+for(let l=0;l<2;l++)for(let i=0;i<460;i++){const a=i/460*TAU+l*.2,fold=Math.sin(a*11+l*2);
+ for(let j=0;j<120;j++){const s=j/119,r=.17+(1.02+l*.13)*Math.pow(s,.85)+fold*.06*s,y=-1.3+s*(1.62-l*.22)+Math.pow(s,6)*(.14*Math.abs(Math.sin(a*6))+.05);
+  add([Math.cos(a)*r,y,Math.sin(a)*r],s>.975?[255,222,234]:[220,128,162],.72+.2*fold+.18*s)}}
+for(let i=0;i<9000;i++){const s=R(),a=R()*TAU,r=.15+.3*s;add([Math.cos(a)*r,-1.3-s*.45,Math.sin(a)*r],[214,120,155],.75+.25*Math.sin(a*11))}
+for(let i=0;i<9000;i++){const u=R()*TAU,w=R()*.07,side=i%2?1:-1,l=(1-Math.cos(u))/2;
+ if(i<6000)add([side*l*.42,-1.28+Math.sin(u)*.13*l+w,.24+l*.1],[250,240,242],.85+w*3);
+ else{const s=R();add([side*(.04+s*.2)+w,-1.3-s*.48,.27+s*.12],[250,240,242],.9)}}
+
+let yaw=0,drag=null;
+tc.onpointerdown=e=>drag=e.clientX;
+tc.onpointermove=e=>{if(drag!==null){yaw+=(e.clientX-drag)*.008;drag=e.clientX}};
+onpointerup=onpointercancel=()=>drag=null;
+
+function bouquet(time,p){
+ buf.fill(0xff0a0407);zb.fill(1e9);
+ const S=Math.min(W*.33,H*.17),a=yaw+time*.35,ca=Math.cos(a),sa=Math.sin(a),ct=Math.cos(.42),st=Math.sin(.42),sz=Math.max(2,Math.ceil(S*.016));
+ for(const q of P){let k=Math.max(0,Math.min(1,(p-q[7])/.3));if(!k)continue;k=k*k*(3-2*k);const m=1-k;
+  const X=q[0]+q[4]*m,Y=q[1]+q[5]*m,Z=q[2]+q[6]*m,rx=X*ca-Z*sa,rz=X*sa+Z*ca,ry=Y*ct-rz*st,d=6-(rz*ct+Y*st),f=6/d;
+  const px=W/2+rx*S*f|0,py=H*.36-ry*S*f|0;if(px<0||py<0||px>=W-sz||py>=H-sz)continue;
+  for(let v=0;v<sz;v++)for(let u=0,n=(py+v)*W+px;u<sz;u++,n++)if(d<zb[n]){zb[n]=d;buf[n]=q[3]}}
+ g.putImageData(img,0,0)}
+
+function butterfly(bx,by,s,time){
+ const flap=.3+.7*Math.abs(Math.sin(time*11));
+ x.save();x.translate(bx,by);x.rotate(.25);x.shadowColor='#4fb4ff';x.shadowBlur=18*D;
+ for(const m of[-1,1]){x.save();x.scale(m*flap*s,s);
+  x.fillStyle='#2e8fe8';x.beginPath();x.moveTo(0,-2);x.bezierCurveTo(8,-26,30,-24,24,-8);x.quadraticCurveTo(20,1,0,1);x.fill();
+  x.fillStyle='#69c6ff';x.beginPath();x.moveTo(0,1);x.bezierCurveTo(22,0,23,18,10,18);x.quadraticCurveTo(3,15,0,4);x.fill();x.restore()}
+ x.fillStyle='#10102a';x.fillRect(-1.5*s,-9*s,3*s,21*s);x.restore()}
+
+const lines=[['ZAINA'],['HAPPY 18TH','BIRTHDAY GIRLY'],['THIS PRESENT WILL','STAY WITH YOU','4 EVER','ENSHAALLAH'],['FROM RODY’s HEART','TO ZAINA’s HEART']];
+const EACH=4.2,INTRO=EACH*lines.length;
+const off=document.createElement('canvas').getContext('2d',{willReadFrequently:true}),cache={};
+function pixels(i){const key=i+':'+W+'x'+H;if(cache[key])return cache[key];
+ const L=lines[i],font=f=>`900 ${f}px Arial,sans-serif`;let fs=Math.min(W*(i?.1:.22),H*.075);
+ off.font=font(fs);fs*=Math.min(1,W*.88/Math.max(...L.map(t=>off.measureText(t).width)));
+ const cell=Math.max(2,Math.round(fs/15)),w=off.canvas.width=W,h=off.canvas.height=Math.ceil(fs*1.4*L.length);
+ off.font=font(fs);off.textAlign='center';off.textBaseline='middle';off.fillStyle='#fff';
+ L.forEach((t,n)=>off.fillText(t,w/2,fs*1.4*(n+.5)));
+ const d=off.getImageData(0,0,w,h).data,pts=[],top=H*.36-h/2;
+ for(let y=cell>>1;y<h;y+=cell)for(let X=cell>>1;X<w;X+=cell)if(d[(y*w+X)*4+3]>110){
+  const an=R()*TAU,r=(.2+R()*.5)*W;
+  pts.push([X,y+top,Math.cos(an)*r,Math.sin(an)*r,['#ffe3ee','#f7a8c6','#e8739f','#ffc4da','#d95c8c'][R()*5|0],R()*.35])}
+ const xs=pts.map(q=>q[0]);
+ return cache[key]={pts,cell,fs,min:Math.min(...xs),max:Math.max(...xs)}}
+function write(time){
+ const i=time/EACH|0,t=Math.max(0,time-i*EACH),T=pixels(i),edge=T.min+(T.max-T.min)*Math.min(1,t/2.6),z=Math.max(1,T.cell-1);
+ x.globalAlpha=Math.max(0,Math.min(1,(EACH-t)/.6));
+ for(const [px,py,dx,dy,col,delay] of T.pts){let m=0;
+  if(i){const k=Math.max(0,Math.min(1,(t-delay)/1.3));m=Math.pow(1-k,3)}else if(px>edge)continue;
+  x.fillStyle=col;x.fillRect(px+dx*m,py+dy*m,z,z)}
+ if(!i)butterfly(edge+22*D,H*.36-T.fs*.5+Math.sin(time*6)*5*D,D*.9,time);
+ x.globalAlpha=1}
+
+const src=[add,frame,lily,rose,bouquet].map(String).join('\n').replace(/([;{])/g,'$1\n').split('\n').filter(l=>l.trim());
+function code(t){const lh=13*D,top=H*.72,rows=Math.max(1,(H-top)/lh-1|0);let left=t*110,i=0;const out=[];
+ while(left>0){const l=src[i%src.length];out.push([++i,l.slice(0,left|0)]);left-=l.length+1}
+ x.font=`${10*D}px ui-monospace,Menlo,monospace`;x.textAlign='left';x.textBaseline='top';
+ x.fillStyle='#07040a';x.fillRect(0,top-8*D,W,H-top+8*D);
+ out.slice(-rows).forEach(([n,l],r)=>{x.fillStyle='#6d5a70';x.fillText(n,8*D,top+r*lh);x.fillStyle='#d9cbe0';x.fillText(l,38*D,top+r*lh)})}
+
+let start=null;
+function loop(now){
+ const t=start===null?0:(now-start)/1000;x.clearRect(0,0,W,H);
+ if(start===null){butterfly(W/2+Math.sin(now/900)*W*.2,H*.36+Math.sin(now/500)*20*D,D*1.6,now/1000)}
+ else if(t<INTRO)write(t);
+ else{const b=t-INTRO;bouquet(b,Math.min(1,b/6));
+  butterfly(W/2+Math.cos(b*.9)*W*.36,H*.17+Math.sin(b*1.8)*H*.06,D,now/1000);
+  if(b>6){x.globalAlpha=Math.min(1,b-6);x.textAlign='center';x.textBaseline='middle';x.fillStyle='#ffd3e3';x.font=`italic 600 ${Math.min(W*.085,H*.05)}px 'Cormorant Garamond',serif`;
+   x.fillText('Happy 18th, Zaina 🤍',W/2,H*.07);x.textAlign='left';x.globalAlpha=1;go.hidden=false;go.textContent='Watch again 🦋'}}
+ if(start!==null)code(t);
+ requestAnimationFrame(loop)}
+go.onclick=()=>{start=performance.now();go.hidden=true;g.clearRect(0,0,W,H)};
+requestAnimationFrame(loop);
+</script>
